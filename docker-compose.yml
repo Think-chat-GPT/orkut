@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  orkut:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orkut
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persistir banco de dados SQLite
+      - orkut-data:/app/data
+      # Persistir uploads de imagens
+      - orkut-uploads:/app/uploads
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/orkut.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/profiles"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  orkut-data:
+    driver: local
+  orkut-uploads:
+    driver: local

@@ -1,0 +1,25 @@
+# Development Dockerfile
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Instalar dependências do sistema
+RUN apk add --no-cache python3 make g++
+
+# Copiar arquivos de dependências
+COPY package*.json ./
+
+# Instalar todas as dependências (incluindo devDependencies)
+RUN npm install
+
+# Copiar código fonte
+COPY . .
+
+# Criar pastas necessárias
+RUN mkdir -p uploads data
+
+# Expor portas (Vite + Express)
+EXPOSE 5173 3000
+
+# Comando padrão
+CMD ["sh", "-c", "npm run dev & npm run server"]
